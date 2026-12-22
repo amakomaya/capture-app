@@ -146,6 +146,21 @@ yarn linter:check
 
 ### Releasing a new version
 
+**Automatic (recommended).** Bump `version` in `package.json`, commit and push.
+Then tag and push the tag:
+
+```sh
+git tag erecord-v0.0.10
+git push origin erecord-v0.0.10
+```
+
+The `eRecord: release` workflow (`.github/workflows/erecord-release.yml`)
+checks that the tag matches `package.json`, runs the tests, builds the app and
+publishes a GitHub release with `e-record-<version>.zip`. Installing it on the
+DHIS2 server is still done by hand in App Management.
+
+**Manual:**
+
 1. Bump `version` in `package.json` (for example `0.0.10`).
 2. Run `yarn build`.
 3. Commit, tag it `erecord-v0.0.10`, and attach

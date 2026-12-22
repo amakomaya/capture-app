@@ -1,0 +1,59 @@
+name: 'eRecord: release'
+
+# Push a tag like `erecord-v0.0.10` to build the DHIS2 app zip and publish it as a
+# GitHub release. The tag must match "version" in package.json.
+on:
+  push:
+    tags:
+      - 'erecord-v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: erecord-release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - name: Check tag matches package.json version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#erecord-v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION"
+            exit 1
+          fi
+          echo "VERSION=$PKG_VERSION" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Test
+        run: yarn workspaces run build && npx d2-app-scripts test
+
+      - name: Build
+        run: yarn build
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ZIP="build/bundle/e-record-${VERSION}.zip"
+          test -f "$ZIP"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" \
+              --title "eRecord ${VERSION}" \
+              --generate-notes \
+              --notes "Install: in DHIS2 App Management, choose Manual install → Upload app with e-record-${VERSION}.zip. This upgrades e-record in place. Guide: ERECORD.md"
+          fi
