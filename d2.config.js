@@ -5,7 +5,11 @@ const config = {
     name: 'e-record',
     title: 'eRecord',
     description:
-        'eRecord by Amakomaya: easy health record data collection for health workers (Nepali calendar).',
+        'eRecord is an easy health record data collection app for health workers, using the Nepali '
+        + '(Bikram Sambat) calendar for every date. Developed by Aamako Maya Apps Pvt. Ltd. (Amakomaya), '
+        + 'a Nepal-based digital health technology company building interoperable health platforms: '
+        + 'HMIS, HL7 FHIR interoperability and DHIS2 solutions in Nepal, alongside the Amakomaya '
+        + 'maternal and child health project. https://amakomaya.com',
     type: 'app',
     direction: 'auto',
     // No App Hub id: this is a custom app and must not claim the core Capture app's id.

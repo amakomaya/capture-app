@@ -3,6 +3,11 @@
     "homepage": ".",
     "version": "0.0.9",
     "cacheVersion": "4",
+    "description": "eRecord by Aamako Maya Apps Pvt. Ltd. (Amakomaya): health record data collection for health workers in Nepal",
+    "author": {
+        "name": "Aamako Maya Apps Pvt. Ltd.",
+        "url": "https://amakomaya.com"
+    },
     "license": "BSD-3-Clause",
     "private": true,
     "workspaces": [
