@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { CalendarInput } from '@dhis2/ui';
 import { systemSettingsStore } from 'capture-core/metaDataMemoryStores';
+import { getDatePickerLocale } from 'capture-core/erecord/erecordConfig';
 import type { DateValue } from '../../../FiltersForTypes';
 
 type Props = {
@@ -59,7 +60,7 @@ export class D2Date extends React.Component<Props, State> {
         const systemSettings = systemSettingsStore.get();
         const calendarType: any = systemSettings.calendar || 'gregory';
         const format: any = systemSettings.dateFormat;
-        const locale = systemSettings.uiLocale;
+        const locale = getDatePickerLocale(systemSettings.uiLocale);
 
         return (
             <div>

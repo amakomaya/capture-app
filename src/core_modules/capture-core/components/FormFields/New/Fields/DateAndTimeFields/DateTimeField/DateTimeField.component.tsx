@@ -2,6 +2,7 @@ import * as React from 'react';
 import { withStyles, withTheme } from 'capture-core-utils/styles';
 import { DateTimeField as UIDateTimeField } from 'capture-ui';
 import { systemSettingsStore } from '../../../../../../metaDataMemoryStores';
+import { getDatePickerLocale } from '../../../../../../erecord/erecordConfig';
 
 const getStyles = (theme: any) => ({
     innerInputError: {
@@ -36,7 +37,7 @@ class DateTimeFieldPlain extends React.Component<Props> {
         return (
             <UIDateTimeField
                 {...passOnProps}
-                locale={systemSettingsStore.get().uiLocale}
+                locale={getDatePickerLocale(systemSettingsStore.get().uiLocale)}
             />
         );
     }

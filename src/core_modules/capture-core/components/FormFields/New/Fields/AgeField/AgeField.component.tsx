@@ -2,6 +2,7 @@ import * as React from 'react';
 import { withStyles, withTheme, WithStyles } from 'capture-core-utils/styles';
 import { AgeField as UIAgeField } from 'capture-ui';
 import { systemSettingsStore } from '../../../../../metaDataMemoryStores';
+import { getDatePickerLocale } from '../../../../../erecord/erecordConfig';
 
 const getStyles = (theme: any) => ({
     innerInputError: {
@@ -39,7 +40,7 @@ const AgeFieldPlain = (props: Props & WithStyles<typeof getStyles>) => {
     return (
         <UIAgeField
             datePlaceholder={systemSettingsStore.get().dateFormat.toLowerCase()}
-            locale={systemSettingsStore.get().uiLocale}
+            locale={getDatePickerLocale(systemSettingsStore.get().uiLocale)}
             {...passOnProps}
         />
     );

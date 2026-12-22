@@ -15,6 +15,7 @@ import { hasValue } from 'capture-core-utils/validators/form';
 import { convertDateObjectToDateFormatString } from 'capture-core/utils/converters/date';
 import { IconButton } from 'capture-ui';
 import { systemSettingsStore } from '../../../metaDataMemoryStores';
+import { getDatePickerLocale } from '../../../erecord/erecordConfig';
 import { convertValue as convertValueClientToView } from '../../../converters/clientToView';
 import { convertValue as convertValueFormToClient } from '../../../converters/formToClient';
 import { convertValue as convertValueClientToServer } from '../../../converters/clientToServer';
@@ -153,7 +154,7 @@ const DateComponentPlain = ({
                     onBlur={dateChangeHandler}
                     label={dateLabel}
                     dense
-                    locale={locale}
+                    locale={getDatePickerLocale(locale)}
                     calendarType={systemSettingsStore.get().calendar}
                     dateFormat={systemSettingsStore.get().dateFormat}
                     validation={validation}

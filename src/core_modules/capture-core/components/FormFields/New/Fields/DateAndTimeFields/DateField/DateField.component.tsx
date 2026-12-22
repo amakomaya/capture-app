@@ -4,6 +4,7 @@ import { IconButton, DateField as UIDateField, orientations } from 'capture-ui';
 import { IconCross24 } from '@dhis2/ui';
 import { cx } from '@emotion/css';
 import { systemSettingsStore } from '../../../../../../metaDataMemoryStores';
+import { getDatePickerLocale } from '../../../../../../erecord/erecordConfig';
 
 const getStyles = () => ({
     fieldsContainer: {
@@ -64,7 +65,7 @@ const DateFieldPlain = (props: Props & WithStyles<typeof getStyles>) => {
         >
             <UIDateField
                 placeholder={systemSettingsStore.get().dateFormat.toLowerCase()}
-                locale={systemSettingsStore.get().uiLocale}
+                locale={getDatePickerLocale(systemSettingsStore.get().uiLocale)}
                 value={value}
                 onBlur={(val: any, options: any) => onBlur && onBlur(val, options)}
                 disabled={disabled}

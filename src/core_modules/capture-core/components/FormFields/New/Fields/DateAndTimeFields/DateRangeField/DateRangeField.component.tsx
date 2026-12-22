@@ -2,6 +2,7 @@ import * as React from 'react';
 import { withStyles, withTheme, WithStyles } from 'capture-core-utils/styles';
 import { DateRangeField as UIDateRangeField } from 'capture-ui';
 import { systemSettingsStore } from '../../../../../../metaDataMemoryStores';
+import { getDatePickerLocale } from '../../../../../../erecord/erecordConfig';
 
 const getStyles = (theme: any) => ({
     innerInputError: {
@@ -40,7 +41,7 @@ const DateRangeFieldPlain = (props: Props & WithStyles<typeof getStyles>) => {
             onBlur={onBlur}
             onChange={onChange || (() => { /* no-op */ })}
             {...passOnProps}
-            locale={systemSettingsStore.get().uiLocale}
+            locale={getDatePickerLocale(systemSettingsStore.get().uiLocale)}
         />
     );
 };

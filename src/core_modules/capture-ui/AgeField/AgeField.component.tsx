@@ -75,21 +75,32 @@ export function getCalculatedValues(dateValue: string | null, calendarType: stri
     }
 
     if (!isCalendarSupported(mapDhis2CalendarToTemporal[calendarType])) {
-        const nowIso = Temporal.Now.plainDateISO();
+        try {
+            const nowIso = Temporal.Now.plainDateISO();
 
-        const ageIso = convertToIso8601(dateValue, calendarType as any);
+            const ageIso = convertToIso8601(dateValue, calendarType as any);
 
-        const diff = nowIso.since(ageIso, {
-            largestUnit: 'years',
-            smallestUnit: 'days',
-        });
+            const diff = nowIso.since(ageIso, {
+                largestUnit: 'years',
+                smallestUnit: 'days',
+            });
 
-        return {
-            date: dateValue,
-            years: diff.years.toString(),
-            months: diff.months.toString(),
-            days: diff.days.toString(),
-        };
+            return {
+                date: dateValue,
+                years: diff.years.toString(),
+                months: diff.months.toString(),
+                days: diff.days.toString(),
+            };
+        } catch {
+            // Date outside the calendar's supported range (e.g. Nepali before 1970 BS):
+            // keep what was typed and let the date validation report it.
+            return {
+                date: dateValue,
+                years: '',
+                months: '',
+                days: '',
+            };
+        }
     }
     const now = Temporal.Now.plainDateISO().withCalendar(mapDhis2CalendarToTemporal[calendarType]);
     const age = stringToTemporal(dateValue, mapDhis2CalendarToTemporal[calendarType], dateFormat);
@@ -308,9 +319,20 @@ export function calculatedValuesFromNumbersBlur(values: AgeValues, calendar: str
     if (!isCalendarSupported(mapDhis2CalendarToTemporal[calendar])) {
         const nowIso = Temporal.Now.plainDateISO();
         const calculatedDateIso = nowIso.subtract(duration);
-        const localCalculatedDate = convertFromIso8601(calculatedDateIso.toString(), calendar as any);
-        const dateString = temporalToString(localCalculatedDate, format);
-        return getCalculatedValues(dateString, calendar, format);
+        try {
+            const localCalculatedDate = convertFromIso8601(calculatedDateIso.toString(), calendar as any);
+            const dateString = temporalToString(localCalculatedDate, format);
+            return getCalculatedValues(dateString, calendar, format);
+        } catch {
+            // Age too high for the calendar's supported range: keep the typed numbers,
+            // the empty date makes validation ask for a correction instead of crashing.
+            return {
+                date: '',
+                years: values.years ?? '',
+                months: values.months ?? '',
+                days: values.days ?? '',
+            };
+        }
     }
     const now = Temporal.Now.plainDateISO().withCalendar(mapDhis2CalendarToTemporal[calendar]);
     const calculatedDate = now.subtract(duration);
