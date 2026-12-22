@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-22T10:36:38.305Z\n"
-"PO-Revision-Date: 2026-12-22T10:36:38.305Z\n"
+"POT-Creation-Date: 2026-12-22T10:42:38.354Z\n"
+"PO-Revision-Date: 2026-12-22T10:42:38.355Z\n"
 
 msgid "The application could not be loaded."
 msgstr "The application could not be loaded."
@@ -911,8 +911,8 @@ msgstr "Choose your health facility"
 msgid "Facility selected in the top bar"
 msgstr "Facility selected in the top bar"
 
-msgid "Use \"Organisation unit\" in the top bar"
-msgstr "Use \"Organisation unit\" in the top bar"
+msgid "Use \"{{orgUnitLabel}}\" in the top bar"
+msgstr "Use \"{{orgUnitLabel}}\" in the top bar"
 
 msgid "Pick a program below"
 msgstr "Pick a program below"
@@ -952,23 +952,20 @@ msgstr ""
 msgid "No program matches \"{{filter}}\""
 msgstr "No program matches \"{{filter}}\""
 
-msgid "Person register"
-msgstr "Person register"
+msgid "Person"
+msgstr "Person"
 
-msgid "Event register"
-msgstr "Event register"
+msgid "{{registerName}} register"
+msgstr "{{registerName}} register"
 
 msgid "Register new"
 msgstr "Register new"
 
-msgid "New event"
-msgstr "New event"
-
 msgid "Find / list"
 msgstr "Find / list"
 
-msgid "View events"
-msgstr "View events"
+msgid "View {{eventsLabel}}"
+msgstr "View {{eventsLabel}}"
 
 msgid "by"
 msgstr "by"

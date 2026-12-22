@@ -2,12 +2,14 @@ import React, { useMemo, useState } from 'react';
 import moment from 'moment';
 import i18n from '@dhis2/d2-i18n';
 import { withStyles, type WithStyles } from 'capture-core-utils/styles';
+import { capitalizeFirstLetter } from 'capture-core-utils/string';
 import { programCollection } from '../../../../../metaDataMemoryStores';
 import { TrackerProgram, type Program } from '../../../../../metaData';
 import { NonBundledDhis2Icon } from '../../../../NonBundledDhis2Icon';
 import { buildUrlQueryString, useNavigate } from '../../../../../utils/routing';
 import { convertIsoToLocalCalendar } from '../../../../../utils/converters/date';
 import { brand } from '../../../../../erecord/erecordConfig';
+import { getTermLabel, LabelKeys } from '../../../../../customLabels';
 
 const tap = 48; // minimum touch target for field use on phones and tablets
 
@@ -239,6 +241,9 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
     const todayBs = convertIsoToLocalCalendar(todayIso);
     const todayAd = moment().format('D MMM YYYY');
 
+    // Respect the terms configured in DHIS2 (e.g. "Health facility", "Visit").
+    const { orgUnitLabel } = getTermLabel([LabelKeys.orgUnitSingular], { programId: undefined });
+
     const go = (path: string, programId?: string) =>
         navigate(`${path}?${buildUrlQueryString({ programId, orgUnitId })}`);
 
@@ -271,7 +276,10 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                             <span className={classes.stepHint}>
                                 {orgUnitId
                                     ? i18n.t('Facility selected in the top bar')
-                                    : i18n.t('Use "Organisation unit" in the top bar')}
+                                    : i18n.t('Use "{{orgUnitLabel}}" in the top bar', {
+                                        orgUnitLabel: capitalizeFirstLetter(orgUnitLabel),
+                                        interpolation: { escapeValue: false },
+                                    })}
                             </span>
                         </span>
                     </li>
@@ -331,6 +339,13 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                         <div className={classes.grid}>
                             {visiblePrograms.map((program) => {
                                 const isTracker = program instanceof TrackerProgram;
+                                const { eventLabel, eventsLabel } = getTermLabel(
+                                    [LabelKeys.eventSingular, LabelKeys.eventPlural],
+                                    { programId: program.id },
+                                );
+                                const registerName = program instanceof TrackerProgram
+                                    ? program.trackedEntityType?.name || i18n.t('Person')
+                                    : capitalizeFirstLetter(eventLabel);
                                 return (
                                     <article key={program.id} className={classes.card} data-test="erecord-program-card">
                                         <div className={classes.cardHead}>
@@ -349,7 +364,9 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                                             <div>
                                                 <h3 className={classes.cardName}>{program.name}</h3>
                                                 <span className={classes.badge}>
-                                                    {isTracker ? i18n.t('Person register') : i18n.t('Event register')}
+                                                    {i18n.t('{{registerName}} register', {
+                                                        registerName, interpolation: { escapeValue: false },
+                                                    })}
                                                 </span>
                                             </div>
                                         </div>
@@ -359,14 +376,18 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                                                 className={classes.primary}
                                                 onClick={() => go('/new', program.id)}
                                             >
-                                                {isTracker ? i18n.t('Register new') : i18n.t('New event')}
+                                                {isTracker
+                                                    ? i18n.t('Register new')
+                                                    : i18n.t('New {{eventLabel}}', { eventLabel })}
                                             </button>
                                             <button
                                                 type="button"
                                                 className={classes.secondary}
                                                 onClick={() => go('/', program.id)}
                                             >
-                                                {isTracker ? i18n.t('Find / list') : i18n.t('View events')}
+                                                {isTracker
+                                                    ? i18n.t('Find / list')
+                                                    : i18n.t('View {{eventsLabel}}', { eventsLabel })}
                                             </button>
                                         </div>
                                     </article>
