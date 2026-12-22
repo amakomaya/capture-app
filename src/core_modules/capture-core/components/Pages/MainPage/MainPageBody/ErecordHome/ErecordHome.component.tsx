@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import moment from 'moment';
 import i18n from '@dhis2/d2-i18n';
 import { withStyles, type WithStyles } from 'capture-core-utils/styles';
 import { capitalizeFirstLetter } from 'capture-core-utils/string';
@@ -7,7 +6,6 @@ import { programCollection } from '../../../../../metaDataMemoryStores';
 import { TrackerProgram, type Program } from '../../../../../metaData';
 import { NonBundledDhis2Icon } from '../../../../NonBundledDhis2Icon';
 import { buildUrlQueryString, useNavigate } from '../../../../../utils/routing';
-import { convertIsoToLocalCalendar } from '../../../../../utils/converters/date';
 import { brand } from '../../../../../erecord/erecordConfig';
 import { getTermLabel, LabelKeys } from '../../../../../customLabels';
 
@@ -22,30 +20,6 @@ const styles: Readonly<any> = {
         '@media (min-width: 768px)': { padding: '24px 32px' },
     },
     inner: { maxWidth: 1120, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 },
-    hero: {
-        background: `linear-gradient(135deg, ${brand.navy} 0%, ${brand.navyDark} 100%)`,
-        color: '#fff',
-        borderRadius: 16,
-        padding: '20px',
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 16,
-        justifyContent: 'space-between',
-        '@media (min-width: 768px)': { padding: '28px 32px' },
-    },
-    heroBrand: { display: 'flex', alignItems: 'center', gap: 14 },
-    heroTitle: { margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: '-0.01em' },
-    heroSub: { margin: '2px 0 0', fontSize: 14, opacity: 0.85 },
-    dateBox: {
-        background: 'rgba(255,255,255,0.1)',
-        border: '1px solid rgba(255,255,255,0.18)',
-        borderRadius: 12,
-        padding: '10px 14px',
-        textAlign: 'right',
-    },
-    dateBs: { fontSize: 20, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
-    dateAd: { fontSize: 12, opacity: 0.8 },
     steps: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -184,7 +158,6 @@ const styles: Readonly<any> = {
         '&:hover': { background: brand.navyDark },
         '&:focus-visible': { outline: `3px solid ${brand.pink}`, outlineOffset: 2 },
     },
-    notice: { color: '#52606d', fontSize: 14 },
     empty: {
         background: '#fff',
         border: `1px dashed ${brand.border}`,
@@ -193,7 +166,14 @@ const styles: Readonly<any> = {
         textAlign: 'center',
         color: '#52606d',
     },
-    footer: { textAlign: 'center', fontSize: 12, color: '#7b8794', padding: '8px 0 16px' },
+    footer: { textAlign: 'center', fontSize: 13, color: '#52606d', padding: '8px 0 16px' },
+    footerLink: {
+        color: brand.rose,
+        fontWeight: 600,
+        textDecoration: 'none',
+        '&:hover': { textDecoration: 'underline' },
+        '&:focus-visible': { outline: `2px solid ${brand.pink}`, outlineOffset: 2 },
+    },
 };
 
 type Props = { orgUnitId?: string };
@@ -237,10 +217,6 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
         return term ? programs.filter(p => p.name.toLowerCase().includes(term)) : programs;
     }, [programs, filter]);
 
-    const todayIso = moment().format('YYYY-MM-DD');
-    const todayBs = convertIsoToLocalCalendar(todayIso);
-    const todayAd = moment().format('D MMM YYYY');
-
     // Respect the terms configured in DHIS2 (e.g. "Health facility", "Visit").
     const { orgUnitLabel } = getTermLabel([LabelKeys.orgUnitSingular], { programId: undefined });
 
@@ -250,22 +226,6 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
     return (
         <div className={classes.page} data-test="erecord-home">
             <div className={classes.inner}>
-                <header className={classes.hero}>
-                    <div className={classes.heroBrand}>
-                        <BrandMark size={52} />
-                        <div>
-                            <h1 className={classes.heroTitle}>{brand.name}</h1>
-                            <p className={classes.heroSub}>
-                                {i18n.t('Health record for every visit')} · स्वास्थ्य अभिलेख
-                            </p>
-                        </div>
-                    </div>
-                    <div className={classes.dateBox} aria-label={i18n.t('Today')}>
-                        <div className={classes.dateBs}>{todayBs} {i18n.t('BS')}</div>
-                        <div className={classes.dateAd}>{todayAd} {i18n.t('AD')}</div>
-                    </div>
-                </header>
-
                 <ol className={classes.steps}>
                     <li className={`${classes.step} ${orgUnitId ? classes.stepDone : ''}`}>
                         <span className={`${classes.stepNum} ${orgUnitId ? classes.stepNumDone : ''}`}>
@@ -294,7 +254,6 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                         <span className={classes.stepNum}>3</span>
                         <span>
                             <span className={classes.stepTitle}>{i18n.t('Register or find a person')}</span>
-                            <span className={classes.stepHint}>{i18n.t('Dates are in Bikram Sambat (BS)')}</span>
                         </span>
                     </li>
                 </ol>
@@ -303,11 +262,6 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                     <button type="button" className={classes.quickButton} onClick={() => go('/search')}>
                         <SearchIcon /> {i18n.t('Find a person')}
                     </button>
-                    {!orgUnitId && (
-                        <span className={classes.notice}>
-                            {i18n.t('Showing all your programs. Choose a facility to see only the ones used there.')}
-                        </span>
-                    )}
                 </div>
 
                 <section aria-labelledby="erecord-programs">
@@ -398,7 +352,11 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                 </section>
 
                 <footer className={classes.footer}>
-                    {brand.name} · {i18n.t('by')} {brand.owner}
+                    {brand.name} · {i18n.t('by')}{' '}
+                    <a className={classes.footerLink} href={brand.url} target="_blank" rel="noopener noreferrer">
+                        {brand.owner}
+                    </a>
+                    , {brand.company}
                 </footer>
             </div>
         </div>

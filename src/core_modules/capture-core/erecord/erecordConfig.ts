@@ -28,6 +28,8 @@ export const erecordConfig: ErecordConfig = {
 export const brand = {
     name: 'eRecord',
     owner: 'Amakomaya',
+    company: 'Aamako Maya Apps Pvt. Ltd.',
+    url: 'https://amakomaya.com',
     navy: '#002B5C',
     navyDark: '#001B3A',
     rose: '#B02A5D',

@@ -12,6 +12,13 @@ collect individual health records quickly, **with every date in the Nepali
 
 ---
 
+## What's new in 0.0.9
+
+- Home screen simplified: removed the banner (title and BS/AD date), the
+  "Showing all your programs" note and the BS hint.
+- Footer now reads "eRecord · by Amakomaya, Aamako Maya Apps Pvt. Ltd." with a
+  link to <https://amakomaya.com>.
+
 ## What's new in 0.0.8
 
 **Nepali calendar fixes**
@@ -27,8 +34,7 @@ collect individual health records quickly, **with every date in the Nepali
 
 **Redesign and branding**
 
-- New eRecord home screen in amakomaya colours. It shows today's date in BS
-  and AD, three steps (choose facility → choose program → register or find),
+- New eRecord home screen in amakomaya colours. It shows three steps (choose facility → choose program → register or find),
   a large **Find a person** button, and a card for each program with
   **Register new** and **Find / list** buttons. The cards are big enough to tap
   on phones and tablets.
@@ -48,21 +54,21 @@ collect individual health records quickly, **with every date in the Nepali
 
 You need a DHIS2 user with the **App Management** authority.
 
-1. Download `e-record-0.0.8.zip` from the GitHub release (or build it, see below).
+1. Download `e-record-0.0.9.zip` from the GitHub release (or build it, see below).
 2. Open **App Management** at
    <https://ehmis.gokarneshwormun.gov.np/dhis-web-app-management/>
    and choose **Manual install** → **Upload app**. Select the zip file.
 3. The app key is still `e-record`, so this **upgrades the existing eRecord
    in place**. The URL stays `/apps/e-record`.
 4. Open the app once yourself and check:
-   - the home screen shows today's date in BS,
+   - the home screen lists your programs,
    - a date field opens a Nepali calendar,
    - registering a person and adding an event both work.
 
 ### Give health workers access
 
 1. Go to **Users → User role** and open the health worker role.
-2. Under **Apps**, tick **eRecord**.
+2. Under **Apps**, tick **erecord app** (authority `M_erecord`).
 3. Check that the role or user has data capture access to the programs, and
    that users are assigned to their health facility (organisation unit).
 
@@ -140,10 +146,10 @@ yarn linter:check
 
 ### Releasing a new version
 
-1. Bump `version` in `package.json` (for example `0.0.9`).
+1. Bump `version` in `package.json` (for example `0.0.10`).
 2. Run `yarn build`.
-3. Commit, tag it `erecord-v0.0.9`, and attach
-   `build/bundle/e-record-0.0.9.zip` to a GitHub release.
+3. Commit, tag it `erecord-v0.0.10`, and attach
+   `build/bundle/e-record-0.0.10.zip` to a GitHub release.
 4. Upload the zip in App Management, as described above.
 
 ### Merging a newer upstream Capture
