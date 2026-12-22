@@ -3,7 +3,10 @@ import { hashSHA256 } from 'capture-core-utils/hash';
 import { ACCESS_HISTORY_KEYS, MAIN_STORES } from './constants';
 import type { Input } from './mainStorageController.types';
 
-const MAIN_STORAGE_KEY = 'dhis2ca';
+// eRecord runs next to the stock Capture app on the same server (same origin).
+// A separate key keeps the two apps from fighting over (and wiping or version-locking)
+// each other's IndexedDB caches. User metadata/data stores derive their names from it.
+const MAIN_STORAGE_KEY = 'dhis2ca-erecord';
 
 const compute4DigitVersionString = (version: number) => ((version % 9000) + 1000).toString();
 

@@ -1,19 +1,23 @@
 /** @type {import('@dhis2/cli-app-scripts').D2Config} */
 const config = {
-    name: 'capture',
-    title: 'Capture',
+    // Keep name 'e-record': it is the install path (/api/apps/e-record) used by the
+    // earlier eRecord releases, so uploading this version upgrades them in place.
+    name: 'e-record',
+    title: 'eRecord',
+    description:
+        'eRecord by Amakomaya: easy health record data collection for health workers (Nepali calendar).',
     type: 'app',
     direction: 'auto',
-    id: '92b75fd0-34cc-451c-942f-3dd0f283bcbd',
+    // No App Hub id: this is a custom app and must not claim the core Capture app's id.
     minDHIS2Version: '2.41',
-    coreApp: true,
+    coreApp: false,
 
     entryPoints: {
         app: './src/index.tsx',
     },
     shortcuts: [
         {
-            name: 'Search TEI',
+            name: 'Find a person',
             url: '#/search',
         },
     ],

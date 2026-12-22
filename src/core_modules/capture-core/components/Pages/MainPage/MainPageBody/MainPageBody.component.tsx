@@ -18,6 +18,8 @@ import {
     InvalidCategoryCombinationForOrgUnitMessage,
 } from './InvalidCategoryCombinationForOrgUnitMessage/InvalidCategoryCombinationForOrgUnitMessage';
 import { NoSelectionsInfoBox } from './NoSelectionsInfoBox';
+import { ErecordHome } from './ErecordHome';
+import { erecordConfig } from '../../../../erecord/erecordConfig';
 import './mainPageBody.css';
 
 const styles: Readonly<any> = {
@@ -97,7 +99,7 @@ const MainPageBodyPlain = ({
             {showMainPage ? (
                 <>
                     {mainPageStatus === MainPageStatuses.DEFAULT && (
-                        <NoSelectionsInfoBox />
+                        erecordConfig.useHomeScreen ? <ErecordHome orgUnitId={orgUnitId} /> : <NoSelectionsInfoBox />
                     )}
                     {mainPageStatus === MainPageStatuses.WITHOUT_ORG_UNIT_SELECTED && (
                         <WithoutOrgUnitSelectedMessage

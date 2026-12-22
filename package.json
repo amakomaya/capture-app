@@ -1,7 +1,7 @@
 {
-    "name": "capture-app",
+    "name": "erecord",
     "homepage": ".",
-    "version": "107.10.5",
+    "version": "0.0.8",
     "cacheVersion": "4",
     "license": "BSD-3-Clause",
     "private": true,

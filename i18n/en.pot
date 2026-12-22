@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-01T14:13:26.019Z\n"
-"PO-Revision-Date: 2026-12-01T14:13:26.019Z\n"
+"POT-Creation-Date: 2026-12-22T10:36:38.305Z\n"
+"PO-Revision-Date: 2026-12-22T10:36:38.305Z\n"
 
 msgid "The application could not be loaded."
 msgstr "The application could not be loaded."
@@ -895,6 +895,83 @@ msgstr "Choose a {{programStageLabel}} for a new {{eventLabel}}"
 
 msgid "{{programStagesLabel}} could not be loaded"
 msgstr "{{programStagesLabel}} could not be loaded"
+
+msgid "Health record for every visit"
+msgstr "Health record for every visit"
+
+msgid "BS"
+msgstr "BS"
+
+msgid "AD"
+msgstr "AD"
+
+msgid "Choose your health facility"
+msgstr "Choose your health facility"
+
+msgid "Facility selected in the top bar"
+msgstr "Facility selected in the top bar"
+
+msgid "Use \"Organisation unit\" in the top bar"
+msgstr "Use \"Organisation unit\" in the top bar"
+
+msgid "Pick a program below"
+msgstr "Pick a program below"
+
+msgid "e.g. ANC, child immunization, OPD"
+msgstr "e.g. ANC, child immunization, OPD"
+
+msgid "Register or find a person"
+msgstr "Register or find a person"
+
+msgid "Dates are in Bikram Sambat (BS)"
+msgstr "Dates are in Bikram Sambat (BS)"
+
+msgid "Find a person"
+msgstr "Find a person"
+
+msgid ""
+"Showing all your programs. Choose a facility to see only the ones used "
+"there."
+msgstr ""
+"Showing all your programs. Choose a facility to see only the ones used "
+"there."
+
+msgid "Programs"
+msgstr "Programs"
+
+msgid "Filter programs"
+msgstr "Filter programs"
+
+msgid ""
+"No programs are available for you here. Ask your system administrator for "
+"access."
+msgstr ""
+"No programs are available for you here. Ask your system administrator for "
+"access."
+
+msgid "No program matches \"{{filter}}\""
+msgstr "No program matches \"{{filter}}\""
+
+msgid "Person register"
+msgstr "Person register"
+
+msgid "Event register"
+msgstr "Event register"
+
+msgid "Register new"
+msgstr "Register new"
+
+msgid "New event"
+msgstr "New event"
+
+msgid "Find / list"
+msgstr "Find / list"
+
+msgid "View events"
+msgstr "View events"
+
+msgid "by"
+msgstr "by"
 
 msgid "The category option is not valid for the selected {{orgUnitLabel}}."
 msgstr "The category option is not valid for the selected {{orgUnitLabel}}."
@@ -2454,8 +2531,14 @@ msgstr ""
 
 msgctxt "Application title"
 msgid "__MANIFEST_APP_TITLE"
-msgstr "Capture"
+msgstr "eRecord"
+
+msgctxt "Application description"
+msgid "__MANIFEST_APP_DESCRIPTION"
+msgstr ""
+"eRecord by Amakomaya: easy health record data collection for health workers "
+"(Nepali calendar)."
 
 msgctxt "Title for shortcut used by command palette"
-msgid "__MANIFEST_SHORTCUT_Search TEI"
-msgstr "Search TEI"
+msgid "__MANIFEST_SHORTCUT_Find a person"
+msgstr "Find a person"

@@ -30,7 +30,7 @@ describe('init instance indexedDb', () => {
 
         // the hash for the baseUrl (http://localhost:8080)
         const urlHash = 'a76d8c3e94eba61fc46b5cc05fc51e5f6df1d0f46d901d32e9c27bb251f155ae';
-        const instanceDbName = `dhis2ca-${urlHash}`;
+        const instanceDbName = `dhis2ca-erecord-${urlHash}`;
 
         expect(mainController.name).toEqual(instanceDbName);
     });
