@@ -1,124 +1,164 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useHistory } from 'react-router-dom';
 import i18n from '@dhis2/d2-i18n';
+import { useConfig } from '@dhis2/app-runtime';
 import { withStyles, type WithStyles } from 'capture-core-utils/styles';
 import { capitalizeFirstLetter } from 'capture-core-utils/string';
 import { programCollection } from '../../../../../metaDataMemoryStores';
 import { TrackerProgram, type Program } from '../../../../../metaData';
-import { NonBundledDhis2Icon } from '../../../../NonBundledDhis2Icon';
 import { buildUrlQueryString, useNavigate } from '../../../../../utils/routing';
+import { useApiDataQuery } from '../../../../../utils/reactQueryHelpers';
 import { brand } from '../../../../../erecord/erecordConfig';
 import { getTermLabel, LabelKeys } from '../../../../../customLabels';
 
 const tap = 48; // minimum touch target for field use on phones and tablets
+const MAX_FACILITY_LOOKUP = 300; // skip the facility picker for very large hierarchies
+
+const focusRing = { outline: `3px solid ${brand.pink}`, outlineOffset: 2 };
 
 const styles: Readonly<any> = {
     page: {
         background: brand.surface,
         minHeight: 'calc(100vh - 100px)',
-        padding: '16px',
+        padding: 16,
         boxSizing: 'border-box',
         '@media (min-width: 768px)': { padding: '24px 32px' },
     },
-    inner: { maxWidth: 1120, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 },
-    steps: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: 12,
-        margin: 0,
-        padding: 0,
-        listStyle: 'none',
-    },
-    step: {
-        background: '#fff',
-        border: `1px solid ${brand.border}`,
-        borderRadius: 12,
-        padding: '12px 14px',
-        display: 'flex',
-        gap: 12,
-        alignItems: 'center',
-        fontSize: 14,
-        color: '#1f2933',
-    },
-    stepDone: { borderColor: '#9FD5B5', background: '#F1FAF4' },
-    stepNum: {
-        flex: '0 0 32px',
-        height: 32,
-        borderRadius: '50%',
-        background: brand.rose,
-        color: '#fff',
-        fontWeight: 700,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    stepNumDone: { background: '#2E7D4F' },
-    stepTitle: { fontWeight: 600, display: 'block' },
-    stepHint: { color: '#52606d', fontSize: 13 },
-    quickRow: { display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' },
-    sectionHead: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
-    },
-    sectionTitle: { margin: 0, fontSize: 18, fontWeight: 700, color: brand.navy },
-    filter: {
-        height: tap,
-        minWidth: 240,
-        flex: '0 1 320px',
-        padding: '0 14px',
-        borderRadius: 10,
-        border: `1px solid ${brand.border}`,
-        fontSize: 15,
-        background: '#fff',
-        '&:focus': { outline: `3px solid ${brand.pink}`, outlineOffset: 1, borderColor: brand.navy },
-    },
-    grid: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-        gap: 14,
-    },
-    card: {
+    inner: { maxWidth: 1040, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 },
+    panel: {
         background: '#fff',
         border: `1px solid ${brand.border}`,
         borderRadius: 14,
         padding: 16,
         display: 'flex',
         flexDirection: 'column',
-        gap: 14,
-        transition: 'box-shadow 120ms ease, border-color 120ms ease',
-        '&:hover': { boxShadow: '0 6px 18px rgba(0,43,92,0.10)', borderColor: '#B7C6DA' },
+        gap: 12,
     },
-    cardHead: { display: 'flex', gap: 12, alignItems: 'flex-start' },
+    panelTitle: { margin: 0, fontSize: 18, fontWeight: 700, color: brand.navy },
+    muted: { margin: 0, color: '#52606d', fontSize: 14 },
+    facilityGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+        gap: 10,
+    },
+    facilityButton: {
+        minHeight: tap,
+        padding: '8px 14px',
+        textAlign: 'left',
+        borderRadius: 10,
+        border: `1px solid ${brand.border}`,
+        background: '#fff',
+        color: '#1f2933',
+        fontSize: 15,
+        fontWeight: 600,
+        cursor: 'pointer',
+        '&:hover': { borderColor: brand.navy, background: '#EEF3F9' },
+        '&:focus-visible': focusRing,
+    },
+    currentFacility: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 12,
+        fontSize: 15,
+        color: '#1f2933',
+    },
+    currentName: { fontWeight: 700, color: brand.navy },
+    linkButton: {
+        background: 'none',
+        border: 'none',
+        padding: '8px 4px',
+        color: brand.rose,
+        fontSize: 14,
+        fontWeight: 600,
+        cursor: 'pointer',
+        textDecoration: 'underline',
+        '&:focus-visible': focusRing,
+    },
+    searchButton: {
+        minHeight: 56,
+        width: '100%',
+        padding: '0 20px',
+        borderRadius: 12,
+        border: 'none',
+        background: brand.navy,
+        color: '#fff',
+        fontSize: 17,
+        fontWeight: 700,
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+        '&:hover': { background: brand.navyDark },
+        '&:focus-visible': focusRing,
+    },
+    sectionHead: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        marginBottom: 12,
+    },
+    filter: {
+        height: tap,
+        minWidth: 220,
+        flex: '0 1 320px',
+        padding: '0 14px',
+        borderRadius: 10,
+        border: `1px solid ${brand.border}`,
+        fontSize: 15,
+        background: '#fff',
+        boxSizing: 'border-box',
+        '&:focus': { outline: `3px solid ${brand.pink}`, outlineOffset: 1, borderColor: brand.navy },
+    },
+    facilityFilter: {
+        height: tap,
+        width: '100%',
+        maxWidth: 360,
+        flex: 'none',
+        padding: '0 14px',
+        borderRadius: 10,
+        border: `1px solid ${brand.border}`,
+        fontSize: 15,
+        background: '#fff',
+        boxSizing: 'border-box',
+        '&:focus': { outline: `3px solid ${brand.pink}`, outlineOffset: 1, borderColor: brand.navy },
+    },
+    list: { display: 'flex', flexDirection: 'column', gap: 10, margin: 0, padding: 0, listStyle: 'none' },
+    row: {
+        background: '#fff',
+        border: `1px solid ${brand.border}`,
+        borderRadius: 12,
+        padding: '10px 12px',
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 12,
+    },
+    rowMain: { display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 260px', minWidth: 0 },
     avatar: {
-        flex: '0 0 44px',
-        height: 44,
+        flex: '0 0 40px',
+        height: 40,
         borderRadius: 10,
         background: '#FBEAF1',
         color: brand.rose,
         fontWeight: 700,
-        fontSize: 18,
+        fontSize: 17,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
     },
-    cardName: { margin: 0, fontSize: 16, fontWeight: 600, color: '#1f2933', lineHeight: 1.3 },
-    badge: {
-        display: 'inline-block',
-        marginTop: 4,
-        fontSize: 12,
-        fontWeight: 600,
-        padding: '2px 8px',
-        borderRadius: 999,
-        background: '#E8EEF6',
-        color: brand.navy,
-    },
-    actions: { display: 'flex', gap: 8, marginTop: 'auto' },
+    avatarImg: { width: 40, height: 40, display: 'block' },
+    rowName: { margin: 0, fontSize: 16, fontWeight: 600, color: '#1f2933', lineHeight: 1.3 },
+    actions: { display: 'flex', gap: 8, flex: '1 1 240px', '@media (min-width: 768px)': { flex: '0 0 auto' } },
     primary: {
         flex: 1,
         minHeight: tap,
+        minWidth: 120,
+        padding: '0 16px',
         border: 'none',
         borderRadius: 10,
         background: brand.rose,
@@ -127,11 +167,13 @@ const styles: Readonly<any> = {
         fontWeight: 600,
         cursor: 'pointer',
         '&:hover': { background: '#962250' },
-        '&:focus-visible': { outline: `3px solid ${brand.pink}`, outlineOffset: 2 },
+        '&:focus-visible': focusRing,
     },
     secondary: {
         flex: 1,
         minHeight: tap,
+        minWidth: 120,
+        padding: '0 16px',
         borderRadius: 10,
         border: `1px solid ${brand.navy}`,
         background: '#fff',
@@ -140,28 +182,12 @@ const styles: Readonly<any> = {
         fontWeight: 600,
         cursor: 'pointer',
         '&:hover': { background: '#EEF3F9' },
-        '&:focus-visible': { outline: `3px solid ${brand.pink}`, outlineOffset: 2 },
-    },
-    quickButton: {
-        minHeight: tap,
-        padding: '0 20px',
-        borderRadius: 10,
-        border: `1px solid ${brand.navy}`,
-        background: brand.navy,
-        color: '#fff',
-        fontSize: 15,
-        fontWeight: 600,
-        cursor: 'pointer',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        '&:hover': { background: brand.navyDark },
-        '&:focus-visible': { outline: `3px solid ${brand.pink}`, outlineOffset: 2 },
+        '&:focus-visible': focusRing,
     },
     empty: {
         background: '#fff',
         border: `1px dashed ${brand.border}`,
-        borderRadius: 14,
+        borderRadius: 12,
         padding: 24,
         textAlign: 'center',
         color: '#52606d',
@@ -172,11 +198,12 @@ const styles: Readonly<any> = {
         fontWeight: 600,
         textDecoration: 'none',
         '&:hover': { textDecoration: 'underline' },
-        '&:focus-visible': { outline: `2px solid ${brand.pink}`, outlineOffset: 2 },
+        '&:focus-visible': focusRing,
     },
 };
 
 type Props = { orgUnitId?: string };
+type Facility = { id: string, displayName: string, path: string };
 
 export const BrandMark = ({ size = 48, onDark = true }: { size?: number, onDark?: boolean }) => (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Amakomaya">
@@ -195,81 +222,210 @@ export const BrandMark = ({ size = 48, onDark = true }: { size?: number, onDark?
 );
 
 const SearchIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2">
         <circle cx="11" cy="11" r="7" />
         <path d="M20 20l-4-4" strokeLinecap="round" />
     </svg>
 );
 
-const getAvailablePrograms = (orgUnitId?: string): Array<Program> =>
+/** Program icon with a letter fallback, so a missing icon on the server never shows a broken image. */
+const ProgramAvatar = ({ program, classes }: { program: Program, classes: any }) => {
+    const { baseUrl, apiVersion } = useConfig();
+    const [failed, setFailed] = useState(false);
+    const iconName = program.icon?.name;
+    return (
+        <div className={classes.avatar} aria-hidden="true">
+            {iconName && !failed ? (
+                <img
+                    className={classes.avatarImg}
+                    src={`${baseUrl.replace(/\/$/, '')}/api/${apiVersion}/icons/${iconName}/icon`}
+                    alt=""
+                    onError={() => setFailed(true)}
+                />
+            ) : program.name.charAt(0).toUpperCase()}
+        </div>
+    );
+};
+
+const getAvailablePrograms = (): Array<Program> =>
     [...programCollection.values()]
         .filter(program => program.access?.data?.read)
-        .filter(program => !orgUnitId || program.organisationUnits?.[orgUnitId])
         .sort((a, b) => a.name.localeCompare(b.name));
+
+/** The person type most programs use (e.g. "Health service client"), so search can skip the type choice. */
+const getMainTrackedEntityTypeId = (programs: Array<Program>): string | undefined => {
+    const counts = new Map<string, number>();
+    programs.forEach((program) => {
+        if (program instanceof TrackerProgram && program.trackedEntityType?.id) {
+            const id = program.trackedEntityType.id;
+            counts.set(id, (counts.get(id) || 0) + 1);
+        }
+    });
+    return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+};
+
+/** Facilities where the user may work: units with at least one program, inside the user's own units. */
+const useFacilities = (programs: Array<Program>) => {
+    const programOrgUnitIds = useMemo(() => {
+        const ids = new Set<string>();
+        programs.forEach(program => Object.keys(program.organisationUnits || {}).forEach(id => ids.add(id)));
+        return [...ids].sort();
+    }, [programs]);
+    const enabled = programOrgUnitIds.length > 0 && programOrgUnitIds.length <= MAX_FACILITY_LOOKUP;
+
+    const { data: me } = useApiDataQuery<{ organisationUnits: Array<{ id: string }> }>(
+        ['erecordHome', 'userOrgUnits'],
+        { resource: 'me', params: { fields: 'organisationUnits[id]' } },
+        { enabled },
+    );
+    const { data: orgUnits, isLoading } = useApiDataQuery<{ organisationUnits: Array<Facility> }>(
+        ['erecordHome', 'facilities', ...programOrgUnitIds],
+        {
+            resource: 'organisationUnits',
+            params: {
+                fields: 'id,displayName,path',
+                filter: `id:in:[${programOrgUnitIds.join(',')}]`,
+                paging: false,
+            },
+        },
+        { enabled },
+    );
+
+    const facilities = useMemo(() => {
+        const userUnitIds = (me?.organisationUnits || []).map(unit => unit.id);
+        if (!userUnitIds.length || !orgUnits?.organisationUnits) return [];
+        return orgUnits.organisationUnits
+            .filter(unit => userUnitIds.some(id => unit.path.split('/').includes(id)))
+            .sort((a, b) => a.displayName.localeCompare(b.displayName));
+    }, [me, orgUnits]);
+
+    return { facilities, loading: enabled && isLoading };
+};
 
 const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styles>) => {
     const { navigate } = useNavigate();
+    const history = useHistory();
     const [filter, setFilter] = useState('');
+    const [facilityFilter, setFacilityFilter] = useState('');
 
-    const programs = useMemo(() => getAvailablePrograms(orgUnitId), [orgUnitId]);
+    const allPrograms = useMemo(getAvailablePrograms, []);
+    const programs = useMemo(
+        () => allPrograms.filter(program => !orgUnitId || program.organisationUnits?.[orgUnitId]),
+        [allPrograms, orgUnitId],
+    );
     const visiblePrograms = useMemo(() => {
         const term = filter.trim().toLowerCase();
         return term ? programs.filter(p => p.name.toLowerCase().includes(term)) : programs;
     }, [programs, filter]);
+    const mainTrackedEntityTypeId = useMemo(() => getMainTrackedEntityTypeId(allPrograms), [allPrograms]);
+
+    const { facilities, loading: facilitiesLoading } = useFacilities(allPrograms);
+    const currentFacility = facilities.find(facility => facility.id === orgUnitId);
+    const visibleFacilities = useMemo(() => {
+        const term = facilityFilter.trim().toLowerCase();
+        return term ? facilities.filter(f => f.displayName.toLowerCase().includes(term)) : facilities;
+    }, [facilities, facilityFilter]);
+
+    // A health worker with a single facility never has to choose it.
+    useEffect(() => {
+        if (!orgUnitId && facilities.length === 1) {
+            history.replace(`/?${buildUrlQueryString({ orgUnitId: facilities[0].id })}`);
+        }
+    }, [orgUnitId, facilities, history]);
 
     // Respect the terms configured in DHIS2 (e.g. "Health facility", "Visit").
     const { orgUnitLabel } = getTermLabel([LabelKeys.orgUnitSingular], { programId: undefined });
+    const facilityLabel = capitalizeFirstLetter(orgUnitLabel);
 
-    const go = (path: string, programId?: string) =>
-        navigate(`${path}?${buildUrlQueryString({ programId, orgUnitId })}`);
+    const go = (path: string, params: { [key: string]: string | undefined } = {}) =>
+        navigate(`${path}?${buildUrlQueryString({ ...params, orgUnitId })}`);
+
+    const renderFacilityPanel = () => {
+        if (orgUnitId) {
+            return (
+                <div className={classes.currentFacility}>
+                    <span>
+                        {facilityLabel}:{' '}
+                        <span className={classes.currentName}>
+                            {currentFacility?.displayName || i18n.t('selected in the top bar')}
+                        </span>
+                    </span>
+                    {facilities.length > 1 && (
+                        <button type="button" className={classes.linkButton} onClick={() => navigate('/')}>
+                            {i18n.t('Change')}
+                        </button>
+                    )}
+                </div>
+            );
+        }
+        if (facilitiesLoading || facilities.length === 1) {
+            return null;
+        }
+        return (
+            <section className={classes.panel} aria-labelledby="erecord-facility">
+                <h2 id="erecord-facility" className={classes.panelTitle}>
+                    {i18n.t('Where are you working today?')}
+                </h2>
+                {facilities.length === 0 ? (
+                    <p className={classes.muted}>
+                        {i18n.t('Choose "{{facilityLabel}}" in the top bar.', {
+                            facilityLabel, interpolation: { escapeValue: false },
+                        })}
+                    </p>
+                ) : (
+                    <>
+                        {facilities.length > 8 && (
+                            <input
+                                type="search"
+                                className={classes.facilityFilter}
+                                placeholder={i18n.t('Search {{facilityLabel}}', {
+                                    facilityLabel: orgUnitLabel, interpolation: { escapeValue: false },
+                                })}
+                                aria-label={i18n.t('Search {{facilityLabel}}', {
+                                    facilityLabel: orgUnitLabel, interpolation: { escapeValue: false },
+                                })}
+                                value={facilityFilter}
+                                onChange={event => setFacilityFilter(event.target.value)}
+                            />
+                        )}
+                        <div className={classes.facilityGrid}>
+                            {visibleFacilities.map(facility => (
+                                <button
+                                    key={facility.id}
+                                    type="button"
+                                    className={classes.facilityButton}
+                                    onClick={() => navigate(`/?${buildUrlQueryString({ orgUnitId: facility.id })}`)}
+                                >
+                                    {facility.displayName}
+                                </button>
+                            ))}
+                        </div>
+                    </>
+                )}
+            </section>
+        );
+    };
 
     return (
         <div className={classes.page} data-test="erecord-home">
             <div className={classes.inner}>
-                <ol className={classes.steps}>
-                    <li className={`${classes.step} ${orgUnitId ? classes.stepDone : ''}`}>
-                        <span className={`${classes.stepNum} ${orgUnitId ? classes.stepNumDone : ''}`}>
-                            {orgUnitId ? '✓' : '1'}
-                        </span>
-                        <span>
-                            <span className={classes.stepTitle}>{i18n.t('Choose your health facility')}</span>
-                            <span className={classes.stepHint}>
-                                {orgUnitId
-                                    ? i18n.t('Facility selected in the top bar')
-                                    : i18n.t('Use "{{orgUnitLabel}}" in the top bar', {
-                                        orgUnitLabel: capitalizeFirstLetter(orgUnitLabel),
-                                        interpolation: { escapeValue: false },
-                                    })}
-                            </span>
-                        </span>
-                    </li>
-                    <li className={classes.step}>
-                        <span className={classes.stepNum}>2</span>
-                        <span>
-                            <span className={classes.stepTitle}>{i18n.t('Pick a program below')}</span>
-                            <span className={classes.stepHint}>{i18n.t('e.g. ANC, child immunization, OPD')}</span>
-                        </span>
-                    </li>
-                    <li className={classes.step}>
-                        <span className={classes.stepNum}>3</span>
-                        <span>
-                            <span className={classes.stepTitle}>{i18n.t('Register or find a person')}</span>
-                        </span>
-                    </li>
-                </ol>
+                {renderFacilityPanel()}
 
-                <div className={classes.quickRow}>
-                    <button type="button" className={classes.quickButton} onClick={() => go('/search')}>
-                        <SearchIcon /> {i18n.t('Find a person')}
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    className={classes.searchButton}
+                    data-test="erecord-find-person"
+                    onClick={() => go('/search', { trackedEntityTypeId: mainTrackedEntityTypeId })}
+                >
+                    <SearchIcon /> {i18n.t('Find a person')}
+                </button>
 
                 <section aria-labelledby="erecord-programs">
                     <div className={classes.sectionHead}>
-                        <h2 id="erecord-programs" className={classes.sectionTitle}>
-                            {i18n.t('Programs')} ({programs.length})
+                        <h2 id="erecord-programs" className={classes.panelTitle}>
+                            {i18n.t('Programs')}
                         </h2>
-                        {programs.length > 6 && (
+                        {programs.length > 4 && (
                             <input
                                 type="search"
                                 className={classes.filter}
@@ -280,7 +436,6 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                             />
                         )}
                     </div>
-                    <div style={{ height: 12 }} />
                     {visiblePrograms.length === 0 ? (
                         <div className={classes.empty}>
                             {programs.length === 0
@@ -290,64 +445,47 @@ const ErecordHomePlain = ({ orgUnitId, classes }: Props & WithStyles<typeof styl
                                 })}
                         </div>
                     ) : (
-                        <div className={classes.grid}>
+                        <ul className={classes.list}>
                             {visiblePrograms.map((program) => {
                                 const isTracker = program instanceof TrackerProgram;
                                 const { eventLabel, eventsLabel } = getTermLabel(
                                     [LabelKeys.eventSingular, LabelKeys.eventPlural],
                                     { programId: program.id },
                                 );
-                                const registerName = program instanceof TrackerProgram
-                                    ? program.trackedEntityType?.name || i18n.t('Person')
-                                    : capitalizeFirstLetter(eventLabel);
                                 return (
-                                    <article key={program.id} className={classes.card} data-test="erecord-program-card">
-                                        <div className={classes.cardHead}>
-                                            <div className={classes.avatar} aria-hidden="true">
-                                                {program.icon ? (
-                                                    <NonBundledDhis2Icon
-                                                        name={program.icon.name}
-                                                        color={program.icon.color}
-                                                        width={44}
-                                                        height={44}
-                                                        cornerRadius={10}
-                                                        alternativeText=""
-                                                    />
-                                                ) : program.name.charAt(0).toUpperCase()}
-                                            </div>
-                                            <div>
-                                                <h3 className={classes.cardName}>{program.name}</h3>
-                                                <span className={classes.badge}>
-                                                    {i18n.t('{{registerName}} register', {
-                                                        registerName, interpolation: { escapeValue: false },
-                                                    })}
-                                                </span>
-                                            </div>
+                                    <li key={program.id} className={classes.row} data-test="erecord-program-card">
+                                        <div className={classes.rowMain}>
+                                            <ProgramAvatar program={program} classes={classes} />
+                                            <h3 className={classes.rowName}>{program.name}</h3>
                                         </div>
                                         <div className={classes.actions}>
                                             <button
                                                 type="button"
                                                 className={classes.primary}
-                                                onClick={() => go('/new', program.id)}
+                                                onClick={() => go('/new', { programId: program.id })}
                                             >
                                                 {isTracker
                                                     ? i18n.t('Register new')
-                                                    : i18n.t('New {{eventLabel}}', { eventLabel })}
+                                                    : i18n.t('New {{eventLabel}}', {
+                                                        eventLabel, interpolation: { escapeValue: false },
+                                                    })}
                                             </button>
                                             <button
                                                 type="button"
                                                 className={classes.secondary}
-                                                onClick={() => go('/', program.id)}
+                                                onClick={() => go('/', { programId: program.id })}
                                             >
                                                 {isTracker
-                                                    ? i18n.t('Find / list')
-                                                    : i18n.t('View {{eventsLabel}}', { eventsLabel })}
+                                                    ? i18n.t('Open list')
+                                                    : i18n.t('View {{eventsLabel}}', {
+                                                        eventsLabel, interpolation: { escapeValue: false },
+                                                    })}
                                             </button>
                                         </div>
-                                    </article>
+                                    </li>
                                 );
                             })}
-                        </div>
+                        </ul>
                     )}
                 </section>
 

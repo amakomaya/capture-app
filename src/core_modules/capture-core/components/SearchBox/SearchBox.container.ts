@@ -1,5 +1,5 @@
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { SearchBoxComponent } from './SearchBox.component';
 import {
     cleanSearchRelatedData,
@@ -12,11 +12,21 @@ import { usePreselectedProgram } from './hooks';
 import { setPrepopulateDataOnNewPage } from '../Pages/New/NewPage.actions';
 import { filteredRangeForPrepopulation } from './hooks/prepopulateRangeFilter';
 import { CurrentSearchTerms } from './SearchForm/SearchForm.types';
+import { useLocationQuery } from '../../utils/routing';
+import { setTrackedEntityTypeIdOnUrl } from '../TrackedEntityTypeSelector/TrackedEntityTypeSelector.actions';
 
 export const SearchBox = ({ programId }: { programId: string }) => {
     const dispatch = useDispatch();
     const trackedEntityTypeId = useCurrentTrackedEntityTypeId();
     const preselectedProgramId = usePreselectedProgram(programId);
+    const { trackedEntityTypeId: trackedEntityTypeIdFromUrl } = useLocationQuery();
+
+    // Honour a ?trackedEntityTypeId= deep link (eRecord "Find a person"), so the search form opens directly.
+    useEffect(() => {
+        if (!programId && trackedEntityTypeIdFromUrl && !trackedEntityTypeId) {
+            dispatch(setTrackedEntityTypeIdOnUrl({ trackedEntityTypeId: trackedEntityTypeIdFromUrl }));
+        }
+    }, [dispatch, programId, trackedEntityTypeIdFromUrl, trackedEntityTypeId]);
 
     const dispatchShowInitialSearchBox = useCallback(
         () => { dispatch(showInitialViewOnSearchBox()); },

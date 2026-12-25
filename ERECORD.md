@@ -12,6 +12,15 @@ collect individual health records quickly, **with every date in the Nepali
 
 ---
 
+## What's new in 0.0.10
+
+- Simpler home screen: pick your health facility once from a list of buttons
+  (chosen automatically when you work at only one), then one big
+  **Find a person** button and a short list of programs.
+- **Find a person** opens the search form directly, with no "choose a type" step.
+- A program whose icon is missing on the server shows its first letter instead
+  of a broken image.
+
 ## What's new in 0.0.9
 
 - Home screen simplified: removed the banner (title and BS/AD date), the
@@ -54,7 +63,7 @@ collect individual health records quickly, **with every date in the Nepali
 
 You need a DHIS2 user with the **App Management** authority.
 
-1. Download `e-record-0.0.9.zip` from the GitHub release (or build it, see below).
+1. Download `e-record-0.0.10.zip` from the GitHub release (or build it, see below).
 2. Open **App Management** at
    <https://ehmis.gokarneshwormun.gov.np/dhis-web-app-management/>
    and choose **Manual install** → **Upload app**. Select the zip file.
@@ -83,12 +92,14 @@ finish.
 
 ## Health worker quick guide (छोटो निर्देशन)
 
-1. **Choose your health facility.** Use *Organisation unit* in the top bar.
+1. **Choose your health facility** on the home screen ("Where are you working
+   today?"). If you work at only one, it is chosen for you.
    (आफ्नो स्वास्थ्य संस्था छान्नुहोस्)
-2. **Choose a program**, for example ANC, immunization or OPD.
-   (कार्यक्रम छान्नुहोस्)
-3. **Register new** to add a person. Use **Find / list** or **Find a person**
-   to search for someone already registered.
+2. **Find a person** to search for someone already registered, or choose a
+   program, for example ANC, immunization or OPD.
+   (व्यक्ति खोज्नुहोस् वा कार्यक्रम छान्नुहोस्)
+3. **Register new** to add a person. **Open list** shows everyone in that
+   program at your facility.
    (नयाँ दर्ता वा खोज्नुहोस्)
 4. **All dates are in Bikram Sambat (BS).** Type them as `YYYY-MM-DD`, for
    example `2083-09-07`, or pick them from the calendar.

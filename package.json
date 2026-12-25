@@ -1,7 +1,7 @@
 {
     "name": "erecord",
     "homepage": ".",
-    "version": "0.0.9",
+    "version": "0.0.10",
     "cacheVersion": "4",
     "description": "eRecord by Aamako Maya Apps Pvt. Ltd. (Amakomaya): health record data collection for health workers in Nepal",
     "author": {
