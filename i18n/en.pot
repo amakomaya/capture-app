@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-25T05:21:07.792Z\n"
-"PO-Revision-Date: 2026-12-25T05:21:07.792Z\n"
+"POT-Creation-Date: 2026-12-26T03:51:44.377Z\n"
+"PO-Revision-Date: 2026-12-26T03:51:44.378Z\n"
 
 msgid "The application could not be loaded."
 msgstr "The application could not be loaded."
@@ -896,29 +896,29 @@ msgstr "Choose a {{programStageLabel}} for a new {{eventLabel}}"
 msgid "{{programStagesLabel}} could not be loaded"
 msgstr "{{programStagesLabel}} could not be loaded"
 
-msgid "selected in the top bar"
-msgstr "selected in the top bar"
+msgid "Search {{facilityLabel}}"
+msgstr "Search {{facilityLabel}}"
 
-msgid "Change"
-msgstr "Change"
+msgid "No match for \"{{search}}\""
+msgstr "No match for \"{{search}}\""
 
 msgid "Where are you working today?"
 msgstr "Where are you working today?"
 
-msgid "Choose \"{{facilityLabel}}\" in the top bar."
-msgstr "Choose \"{{facilityLabel}}\" in the top bar."
+msgid "Choose \"{{facilityLabel}}\" in the bar above."
+msgstr "Choose \"{{facilityLabel}}\" in the bar above."
 
-msgid "Search {{facilityLabel}}"
-msgstr "Search {{facilityLabel}}"
+msgid "Records you create are saved to this {{orgUnitLabel}}."
+msgstr "Records you create are saved to this {{orgUnitLabel}}."
 
-msgid "Find a person"
-msgstr "Find a person"
+msgid "Continue at {{facility}}"
+msgstr "Continue at {{facility}}"
 
-msgid "Programs"
-msgstr "Programs"
+msgid "Register"
+msgstr "Register"
 
-msgid "Filter programs"
-msgstr "Filter programs"
+msgid "View list for {{program}}"
+msgstr "View list for {{program}}"
 
 msgid ""
 "No programs are available for you here. Ask your system administrator for "
@@ -930,17 +930,67 @@ msgstr ""
 msgid "No program matches \"{{filter}}\""
 msgstr "No program matches \"{{filter}}\""
 
-msgid "Register new"
-msgstr "Register new"
+msgid "Start a new record in the program for today's service."
+msgstr "Start a new record in the program for today's service."
 
-msgid "Open list"
-msgstr "Open list"
+msgid "Filter programs"
+msgstr "Filter programs"
 
-msgid "View {{eventsLabel}}"
-msgstr "View {{eventsLabel}}"
+msgid "Change {{facilityLabel}}"
+msgstr "Change {{facilityLabel}}"
 
-msgid "by"
-msgstr "by"
+msgid "Find a person"
+msgstr "Find a person"
+
+msgid "Search by name, phone or ID first, so no one is registered twice."
+msgstr "Search by name, phone or ID first, so no one is registered twice."
+
+msgid "Today's work"
+msgstr "Today's work"
+
+msgid "Developed and technically supported by"
+msgstr "Developed and technically supported by"
+
+msgid "Overdue"
+msgstr "Overdue"
+
+msgid "Due today"
+msgstr "Due today"
+
+msgid "No follow-ups are due today."
+msgstr "No follow-ups are due today."
+
+msgid "No records here yet. Use \"Find a person\" or register someone new."
+msgstr "No records here yet. Use \"Find a person\" or register someone new."
+
+msgid "Loading today's work…"
+msgstr "Loading today's work…"
+
+msgid ""
+"Today's work could not be loaded. Check the connection, then refresh the "
+"page."
+msgstr ""
+"Today's work could not be loaded. Check the connection, then refresh the "
+"page."
+
+msgid "Due follow-ups"
+msgstr "Due follow-ups"
+
+msgid "Recently seen"
+msgstr "Recently seen"
+
+msgid ""
+"Showing the {{shown}} most recent of {{total}}. Open a program list to see "
+"all."
+msgstr ""
+"Showing the {{shown}} most recent of {{total}}. Open a program list to see "
+"all."
+
+msgid "Sending saved records"
+msgstr "Sending saved records"
+
+msgid "Saved on this device"
+msgstr "Saved on this device"
 
 msgid "The category option is not valid for the selected {{orgUnitLabel}}."
 msgstr "The category option is not valid for the selected {{orgUnitLabel}}."
@@ -1042,9 +1092,6 @@ msgstr "Link to an existing {{trackedEntityType}}"
 
 msgid "Create new {{trackedEntityType}}"
 msgstr "Create new {{trackedEntityType}}"
-
-msgid "Register"
-msgstr "Register"
 
 msgid "Back"
 msgstr "Back"
@@ -1937,6 +1984,9 @@ msgstr "Sort by username"
 msgid "Sort by data item"
 msgstr "Sort by data item"
 
+msgid "Change"
+msgstr "Change"
+
 msgid "Value"
 msgstr "Value"
 
@@ -2354,9 +2404,6 @@ msgstr "Scheduled{{ escape }} due {{ time }}"
 
 msgid "Overdue{{ escape }} due {{ time }}"
 msgstr "Overdue{{ escape }} due {{ time }}"
-
-msgid "Overdue"
-msgstr "Overdue"
 
 msgid "Skipped"
 msgstr "Skipped"

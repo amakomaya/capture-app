@@ -30,8 +30,9 @@ export const brand = {
     owner: 'Amakomaya',
     company: 'Aamako Maya Apps Pvt. Ltd.',
     url: 'https://amakomaya.com',
-    navy: '#002B5C',
-    navyDark: '#001B3A',
+    // Primary follows the shared eHMIS tokens (ehmis-gokarna/design-system/ehmis-tokens.css)
+    navy: '#0B4F8A',
+    navyDark: '#083A66',
     rose: '#B02A5D',
     pink: '#F06292',
     surface: '#F4F7FB',

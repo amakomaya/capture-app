@@ -12,6 +12,18 @@ collect individual health records quickly, **with every date in the Nepali
 
 ---
 
+## What's new in 0.0.13 (eHMIS Express Entry, phase 1)
+
+- **Quick Resume** on the home screen once a facility is chosen:
+  - *Due follow-ups*: scheduled visits due today or earlier (overdue in red, BS dates). One tap
+    opens that visit's form directly.
+  - *Recently updated*: the latest records at the facility; one tap reopens the person.
+- **Sync status**: a banner shows how many records are saved on this device and waiting to sync
+  (only when there are any).
+- **Continue at …**: staff who work at several facilities get a one-tap button for the last one used.
+- Footer matches the other eHMIS apps. Primary colour follows the shared eHMIS tokens.
+- Design and roadmap: `../docs/ERECORD-EXPRESS-ENTRY.md`.
+
 ## What's new in 0.0.10
 
 - Simpler home screen: pick your health facility once from a list of buttons
